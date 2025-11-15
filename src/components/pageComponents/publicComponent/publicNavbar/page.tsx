@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FaDoorOpen, FaFacebook, FaInstagram, FaLinkedin, FaPhoneAlt, FaTwitter } from "react-icons/fa";
 import { useGetActiveAdmissionPeriodQuery } from "@/app/store/api/admission/admissionApi";
-import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
+// import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { baseApi } from "@/app/store/rootApi/apiSlice";
 import { useGetAllBranchesQuery, useGetBranchConfigQuery } from "@/app/store/api/branch/branchApi";
@@ -48,6 +48,9 @@ const PublicNavbar = () => {
     const configData: BranchConfig = branchConfigData?.data;
 
     const { data: branchesResponse } = useGetAllBranchesQuery({ id: domain });
+
+
+    console.log(configData)
 
     const branchesData: IBranch[] = branchesResponse?.data
 
@@ -159,7 +162,7 @@ const PublicNavbar = () => {
     };
 
     if (!selectedBranchId) {
-        return
+        // return
     }
 
     return (
@@ -169,7 +172,7 @@ const PublicNavbar = () => {
                 <div className="hidden md:flex gap-2 items-center">
                     <FaPhoneAlt />
                     <h2 className="my-3">
-                        Hotline: {configData?.schoolPhone}
+                        Hotline: +8801761043883
                     </h2>
                 </div>
                 <div className="flex md:hidden gap-2 items-center">
@@ -197,7 +200,7 @@ const PublicNavbar = () => {
 
                 {/* admission */}
                 <div className="flex gap-2 items-center">
-                    <FormControl fullWidth size="small"
+                    {/* <FormControl fullWidth size="small"
                         sx={{
                             width: { xs: '100%', sm: 'auto' },
                             my: 2,
@@ -237,13 +240,13 @@ const PublicNavbar = () => {
                                 </MenuItem>
                             ))}
                         </Select>
-                    </FormControl>
+                    </FormControl> */}
                     {
-                        shouldShowMarquee() && responseData?.data?.content && (
+                        (
                             <div className="hidden md:flex items-center gap-2">
                                 <FaDoorOpen />
                                 <Link href={`/home-online-admission`}>
-                                    <h2 className="font-semibold">Online Admission-{responseData?.data?.session?.name.slice(2, 4)}</h2>
+                                    <h2 className="font-semibold">Online Admission-2026</h2>
                                 </Link>
                             </div>
                         )

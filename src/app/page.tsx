@@ -19,7 +19,6 @@ const HomePage = () => {
         <PublicNavigation />
       </div>
       {/* <Banner /> */}
-      Lorem ipsum dolor, sit amet consectetur adipisicing elit. Obcaecati, enim! Quas temporibus alias nam neque voluptate sequi quod accusantium similique dolore eveniet! Porro eum perferendis dicta, nisi impedit beatae reprehenderit!
       <HeroSection />
       {/* <Card /> */}
       <PrincipalMessage />
