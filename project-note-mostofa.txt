@@ -1,0 +1,28 @@
+1. bulk-class-fee-assign api intigration
+2. bulk-accept-class-fee-pay api intigration
+3. bulk-cancel-class-fee-pay api intigration
+4. bulk-exam-fee-assign api intigration
+5. bulk-accept-exam-fee-pay api intigration
+6. bulk-cancel-exam-fee-pay
+7. bulk-hostel-fee-assign
+8. bulk-accept-hostel-fee-pay
+9. bulk-cancel-hostel-fee-pay
+10. exit-hostel-resident/:id api intigration
+11. bulk-teacher-salary-assign
+12. bulk-accept-teacher-salary-pay
+13. bulk-cancel-teacher-salary-pay
+
+
+https://school-management-backend-nine.vercel.app/api/v1/page-group/get-page-group-all?page=1&size=10
+https://school-management-backend-nine.vercel.app/api/v1/page/get-page-all?page=1&size=10
+
+
+
+
+teacher -> 55905, 80525, 86570
+
+branchId=${
+const userInfo = getUserInfoFromToken();
+const branchIdFromUser = getUserInfoFromToken();
+const currentBranchId = JSON.parse(localStorage?.getItem("selectedBranch"))?.id
+branchId=${branchIdFromUser ? branchIdFromUser?.branchId : branchId}
