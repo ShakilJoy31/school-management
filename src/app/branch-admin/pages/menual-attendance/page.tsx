@@ -10,12 +10,15 @@ const MenualAttendancePage = () => {
         <TabsTrigger value="teachersAttendance">Teachers Attendance</TabsTrigger>
         <TabsTrigger value="studentAttendance">Student Attendance</TabsTrigger>
       </TabsList>
+
       <TabsContent value="teachersAttendance">
         <TeachersAttendance />
       </TabsContent>
+
       <TabsContent value="studentAttendance">
         <StudentAttendance />
       </TabsContent>
+      
     </Tabs>
   )
 }

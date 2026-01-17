@@ -574,7 +574,7 @@ export default function StudentForm() {
                   />
                 </div>
               </div>
-            </div>
+            </div> 
           </div>
 
           {/* Subjects Multi-Select */}
