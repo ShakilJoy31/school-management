@@ -1031,7 +1031,7 @@ const ResultList = () => {
                               <Search size={20} style={{ marginRight: 8 }} />
                               {params.InputProps.startAdornment}
                             </>
-                          ),
+                          ), 
                         }}
                         disabled={!studentFilterApplied || filteredStudents.length === 0}
                       />
