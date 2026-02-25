@@ -571,7 +571,6 @@ import {
   InputLabel,
 } from "@mui/material";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { ZodType } from "zod";
@@ -642,7 +641,6 @@ const AddEditTeacherSalaryAdvance = ({
   error,
   onErrorDismiss,
   title,
-  schema,
   defaultValues,
   formFields,
   accounts,
@@ -657,7 +655,6 @@ const AddEditTeacherSalaryAdvance = ({
     setError,
     clearErrors,
   } = useForm<TeacherSalaryAdvanceFormValues>({
-    resolver: zodResolver(schema),
     defaultValues: currentData?.data || defaultValues,
   });
 

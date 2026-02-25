@@ -21,7 +21,6 @@ import {
 } from "@mui/material";
 import jsPDF from "jspdf";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
-import PublicNavbar from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 import { useGetAllExamsQuery } from "@/app/store/api/classes/examApi";
 import { useGetAllClassQuery } from "@/app/store/api/classes/classApi";
@@ -504,7 +503,6 @@ const handleDownloadPDF = async () => {
 
   return (
     <>
-      <PublicNavbar />
       <div className="bg-[#035140]">
         <PublicNavigation />
       </div>

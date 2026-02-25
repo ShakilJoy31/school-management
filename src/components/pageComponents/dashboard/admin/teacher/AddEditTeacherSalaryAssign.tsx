@@ -23,7 +23,6 @@ import {
   Path,
   PathValue,
 } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ZodType, ZodTypeDef } from "zod";
 import { XCircle } from "lucide-react";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
@@ -67,13 +66,11 @@ const AddEditTeacherSalaryAssign = <T extends FieldValues>({
   error,
   onErrorDismiss,
   title,
-  schema,
   defaultValues,
   formFields,
   renderActions,
 }: AddEditTeacherSalaryAssignProps<T>) => {
   const methods = useForm<T>({
-    resolver: zodResolver(schema),
     defaultValues,
   });
 

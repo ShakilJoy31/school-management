@@ -12,7 +12,6 @@ import {
   Box,
 } from "@mui/material";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ExpenseFormValues } from "@/app/super-admin/schemas/expense";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -23,6 +22,7 @@ import { useAddThumbnailMutation } from "@/app/store/api/file/fileApi";
 import { theStar } from "@/lib/requiredJSX";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
 import SubmitButton from "@/components/shared/reusable-component/SubmitButton";
+import { zodCustomResolver } from "../admission/AddEditAdmissionOnlineFee";
 
 interface FormField {
   name: keyof ExpenseFormValues;
@@ -87,7 +87,7 @@ const AddEditExpense = ({
     setError,
     clearErrors,
   } = useForm<ExpenseFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodCustomResolver(schema),
     defaultValues: currentData?.data || defaultValues,
   });
 

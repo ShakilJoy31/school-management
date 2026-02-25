@@ -14,7 +14,6 @@ import rehypeRaw from "rehype-raw";
 import { useParams } from "next/navigation";
 import { useGetPageByIdQuery } from "../store/api/classes/PageApi";
 import { buttonLoader } from "../utils/helper/tokenHelper";
-import PublicNavbar from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
@@ -35,7 +34,6 @@ const PageContent = () => {
             maxWidth: '100%',
             overflowX: 'hidden'
         }}>
-            <PublicNavbar />
             <div className="bg-[#035140]">
                 <PublicNavigation />
             </div>

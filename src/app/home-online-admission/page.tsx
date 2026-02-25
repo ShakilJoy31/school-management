@@ -22,7 +22,6 @@ import Link from "next/link";
 import SubmitButton from "@/components/shared/reusable-component/SubmitButton";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
-import PublicNavbar, { IBranch } from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 import { removeFalsyProperties } from "../utils/helper/removeEmptyStringProperties";
 import { useGetBranchConfigQuery } from "../store/api/branch/branchApi";
@@ -213,7 +212,6 @@ export default function HomeOnlineAdmission() {
 
   return (
     <>
-      <PublicNavbar />
       <div className="bg-[#035140]">
         <PublicNavigation />
       </div>
@@ -354,7 +352,7 @@ export default function HomeOnlineAdmission() {
                 className="w-full p-2 border rounded"
               >
                 <option value="">Select Branch</option>
-                {(branchesResponse?.data as IBranch[])?.map((branch) => (
+                {(branchesResponse?.data)?.map((branch) => (
                   <option key={branch.id} value={branch.id}>
                     {branch.name}
                   </option>

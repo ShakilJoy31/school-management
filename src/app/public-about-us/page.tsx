@@ -1,12 +1,10 @@
 "use client";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
-import PublicNavbar from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 
 const PublicAboutUs = () => {
   return (
     <>
-      <PublicNavbar />
       <div className="bg-[#035140]">
         <PublicNavigation />
       </div>

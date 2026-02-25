@@ -1,302 +1,260 @@
 "use client";
-import { useGetActiveAdmissionPeriodQuery } from "@/app/store/api/admission/admissionApi";
-import { useGetAllNoticesQuery } from "@/app/store/api/classes/noticeApi";
-import { useGetAllEventsQuery } from "@/app/store/api/event/eventApis";
-import { useGetHomePageStaticsQuery } from "@/app/store/api/student/studentApi";
-import NoticeMarquee from "@/components/shared/NoticeMaequee";
-// import Image from "next/image";
-import { Key } from "react";
-import { FaDownload } from "react-icons/fa";
 
-interface Events {
-  startDate: string;
-  endDate: string;
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
+import Image from 'next/image';
+import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
+
+interface CarouselImage {
   id: number;
-  image: string;
+  url: string;
   title: string;
-  description: string;
-  location: string;
+  subtitle: string;
+  ctaText?: string;
+  ctaLink?: string;
 }
 
-interface Notice {
-  id: Key | null | undefined;
-  createdAt: string | number | Date;
-  pdfLink: string;
-  titleBangla: string;
-  titleEnglish: string;
-}
+const HeroCarousel = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [direction, setDirection] = useState(0);
 
-const HeroSection = () => {
+  // Sample images - replace with your actual images from API
+  const images: CarouselImage[] = [
+    {
+      id: 1,
+      url: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+      title: "Welcome to BMSCR",
+      subtitle: "Nurturing Tomorrow's Leaders Today",
+      ctaText: "Learn More",
+      ctaLink: "/about"
+    },
+    {
+      id: 2,
+      url: "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+      title: "Excellence in Education",
+      subtitle: "State-of-the-art facilities and experienced faculty",
+      ctaText: "Our Programs",
+      ctaLink: "/programs"
+    },
+    {
+      id: 3,
+      url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+      title: "Admissions Open 2026",
+      subtitle: "Join our community of learners",
+      ctaText: "Apply Now",
+      ctaLink: "/admissions"
+    },
+    {
+      id: 4,
+      url: "https://images.unsplash.com/photo-1564981797816-1043664bf78d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80",
+      title: "Beyond Academics",
+      subtitle: "Holistic development through sports and arts",
+      ctaText: "Explore Activities",
+      ctaLink: "/activities"
+    }
+  ];
 
-  const { data: noticeData } = useGetAllNoticesQuery({});
-  const { data: events } = useGetAllEventsQuery({});
-  const { data: allData } = useGetHomePageStaticsQuery({});
-  const { data: responseData } = useGetActiveAdmissionPeriodQuery({});
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isAutoPlaying) {
+      interval = setInterval(() => {
+        setDirection(1);
+        setCurrentIndex((prev) => (prev + 1) % images.length);
+      }, 5000);
+    }
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, images.length]);
 
-  const handleDownload = (pdfLink: string) => {
-
-    const link = document.createElement("a");
-
-    link.href = pdfLink;
-
-    link.target = "_blank";
-
-    link.rel = "noopener noreferrer";
-
-    link.download = "";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    document.body.removeChild(link);
-
+  const handlePrevious = () => {
+    setDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+    setIsAutoPlaying(false);
   };
 
+  const handleNext = () => {
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+    setIsAutoPlaying(false);
+  };
 
-  console.log(responseData)
+  const slideVariants: Variants = {
+    enter: (direction: number) => ({
+      x: direction > 0 ? '100%' : '-100%',
+      opacity: 0,
+      scale: 0.8
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+      scale: 1,
+      transition: {
+        duration: 0.8,
+        ease: [0.68, -0.55, 0.265, 1.55]
+      }
+    },
+    exit: (direction: number) => ({
+      x: direction < 0 ? '100%' : '-100%',
+      opacity: 0,
+      scale: 0.8,
+      transition: {
+        duration: 0.8,
+        ease: [0.68, -0.55, 0.265, 1.55]
+      }
+    })
+  };
+
+  const textVariants: Variants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: (delay: number) => ({
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        delay,
+        ease: "easeOut"
+      }
+    })
+  };
+
   return (
-    <div>
-      {!responseData?.data?.isActive &&  <div className="mt-10">
-        <NoticeMarquee></NoticeMarquee>
-      </div>}
-     
-      <div className="my-10 px-4 lg:px-24">
-        <div className="grid grid-cols-1 lg:grid-cols-8 gap-6">
-          {/* Welcome */}
-          <div className="bg-white p-6 shadow rounded col-span-2">
-            <h3 className="text-sm text-gray-500 uppercase mb-2">
-              Welcome to BMSCR
-            </h3>
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Public School & College
-            </h2>
-            <button className="bg-green-700 text-white text-sm px-4 py-2 rounded hover:bg-green-800 transition">
-              Read More
-            </button>
+    <div className="relative h-[600px] md:h-[700px] lg:h-[800px] w-full overflow-hidden bg-[#0A2E4D]">
+      {/* Main Carousel */}
+      <AnimatePresence initial={false} custom={direction} mode="wait">
+        <motion.div
+          key={currentIndex}
+          custom={direction}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          className="absolute inset-0"
+        >
+          {/* Background Image with Overlay */}
+          <div className="absolute inset-0">
+            <Image
+              src={images[currentIndex].url}
+              alt={images[currentIndex].title}
+              fill
+              className="object-cover"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0A2E4D]/90 via-[#0A2E4D]/70 to-transparent" />
           </div>
 
-          {/* info + Event Images Combined Card */}
-          <div className="bg-white p-4 rounded shadow flex flex-col gap-4 col-span-4">
-            {/* info */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-yellow-100 p-4 rounded text-center">
-                <h3 className="text-2xl font-bold">{allData?.data?.studentCount}</h3>
-                <p className="text-sm">Student</p>
-              </div>
-              <div className="bg-green-100 p-4 rounded text-center">
-                <h3 className="text-2xl font-bold">{allData?.data?.teacherCount}</h3>
-                <p className="text-sm">Teacher</p>
-              </div>
-              <div className="bg-blue-100 p-4 rounded text-center">
-                <h3 className="text-2xl font-bold">{allData?.data?.staffCount}</h3>
-                <p className="text-sm">Staff</p>
-              </div>
-            </div>
+          {/* Content */}
+          <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+            <div className="text-white max-w-3xl">
+              <motion.h1
+                custom={0.2}
+                variants={textVariants}
+                initial="hidden"
+                animate="visible"
+                className="text-5xl md:text-7xl font-bold mb-4 leading-tight"
+              >
+                {images[currentIndex].title}
+              </motion.h1>
+              
+              <motion.p
+                custom={0.4}
+                variants={textVariants}
+                initial="hidden"
+                animate="visible"
+                className="text-xl md:text-2xl text-gray-200 mb-8"
+              >
+                {images[currentIndex].subtitle}
+              </motion.p>
 
-            {/* Event Images */}
-            {/* Events Section */}
-            {/* Events Section */}
-            <div className="bg-white shadow rounded h-[450px] overflow-y-auto">
-              <h3 className="text-md font-semibold border-b pb-2 bg-gray-200 p-3 text-center">
-                Upcoming Events
-              </h3>
-              <ul className="divide-y text-sm">
-                {events?.data?.length > 0 ? (
-                  events.data.map((event: Events) => {
-                    const startDate = event.startDate ? new Date(event.startDate) : new Date();
-                    const endDate = event.endDate ? new Date(event.endDate) : null;
-
-                    // Date formatting
-                    const startDay = startDate.getDate();
-                    const startMonth = startDate.toLocaleString("en-US", { month: "short" });
-                    // const endDay = endDate?.getDate();
-                    // const endMonth = endDate?.toLocaleString("en-US", { month: "short" });
-
-                    // Time formatting
-                    const startTime = startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    const endTime = endDate?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                    return (
-                      <li key={event.id} className="flex gap-4 px-3 py-3 hover:bg-gray-50">
-                        {/* Date Badge - Shows range if different days */}
-                        <div className="min-w-[50px] text-center">
-                          <div className="bg-[#e5f4f1] text-[#004b40] rounded-md px-1 py-2">
-                            <div className="text-lg font-bold leading-none">{startDay}</div>
-                            <div className="text-xs uppercase">{startMonth}</div>
-                          </div>
-                          {/* {endDate && (startDay !== endDay || startMonth !== endMonth) && (
-                <>
-                  <div className="my-1 text-gray-400">to</div>
-                  <div className="bg-[#e5f4f1] text-[#004b40] rounded-md p-1">
-                    <div className="text-lg font-bold leading-none">{endDay}</div>
-                    <div className="text-xs uppercase">{endMonth}</div>
-                  </div>
-                </>
-              )} */}
-                        </div>
-
-                        {/* Event Details */}
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-800">{event.title}</h4>
-                          <div className="mt-1 text-gray-600">
-                            {/* {event.description && (
-                  <p className="mb-1 text-sm">{event.description}</p>
-                )} */}
-
-                            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs mt-2">
-                              {/* Location */}
-                              {event.location && (
-                                <span className="flex items-center">
-                                  <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  </svg>
-                                  {event.location}
-                                </span>
-                              )}
-
-                              {/* Date Range */}
-                              <span className="flex items-center">
-                                <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                <span>Start Date {startDate.toLocaleDateString()}</span>
-                                <span className="ml-1"> End Date
-                                  {endDate && !(startDate.toDateString() === endDate.toDateString()) && (
-                                    ` - ${endDate.toLocaleDateString()}`
-                                  )}
-                                </span>
-                              </span>
-
-                              {/* Time Range */}
-                              {(startTime || endTime) && (
-                                <span className="flex items-center">
-                                  <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                  </svg>
-                                  {startTime}
-                                  {endTime && ` - ${endTime}`}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })
-                ) : (
-                  <li className="text-gray-500 text-center py-4">
-                    No upcoming events found
-                  </li>
-                )}
-              </ul>
-            </div>
-          </div>
-
-          {/* Notice Board */}
-          <div className="bg-white shadow rounded h-[450px] overflow-y-auto col-span-2">
-            <h3 className="text-md font-semibold border-b pb-2 bg-gray-200 p-3">
-              Notice Board
-            </h3>
-            <ul className="divide-y text-sm">
-              {noticeData?.data?.length > 0 ? (
-                noticeData.data.map((notice: Notice) => {
-                  const date = new Date(notice.createdAt);
-                  const day = date.getDate();
-                  const month = date.toLocaleString("en-US", { month: "short" });
-
-                  return (
-                    <li
-                      key={notice.id}
-                      className="flex gap-4 px-3 items-center py-2 hover:bg-gray-50"
-                    >
-                      <div className="min-w-[50px] text-center bg-[#e5f4f1] text-[#004b40] rounded-md p-1">
-                        <div className="text-lg font-bold leading-none">
-                          {day}
-                        </div>
-                        <div className="text-xs uppercase">{month}</div>
-                      </div>
-                      <a
-                        href={notice.pdfLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-gray-700 hover:text-blue-600 hover:underline text-sm w-full"
-                      >
-                        {notice.titleBangla || notice.titleEnglish}
-                      </a>
-                      <div
-                        onClick={() => handleDownload(notice.pdfLink)}
-                        className="cursor-pointer text-green-700 hover:text-green-800 flex justify-end"
-                      >
-                        <FaDownload />
-                      </div>
-                    </li>
-                  );
-                })
-              ) : (
-                <li className="text-gray-500 text-center py-4">
-                  No notices available
-                </li>
+              {images[currentIndex].ctaText && (
+                <motion.div
+                  custom={0.6}
+                  variants={textVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  <motion.a
+                    href={images[currentIndex].ctaLink}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="inline-flex items-center px-8 py-4 bg-[#FFD700] text-[#0A2E4D] font-semibold rounded-full text-lg shadow-2xl hover:shadow-3xl transition-all duration-300 group"
+                  >
+                    {images[currentIndex].ctaText}
+                    <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
+                  </motion.a>
+                </motion.div>
               )}
-            </ul>
+            </div>
           </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Navigation Buttons */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center space-x-4 z-20">
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handlePrevious}
+          className="bg-white/20 backdrop-blur-md text-white p-3 rounded-full hover:bg-white/30 transition-all"
+        >
+          <ChevronLeft size={24} />
+        </motion.button>
+
+        {/* Dots Indicator */}
+        <div className="flex space-x-2">
+          {images.map((_, index) => (
+            <motion.button
+              key={index}
+              onClick={() => {
+                setDirection(index > currentIndex ? 1 : -1);
+                setCurrentIndex(index);
+                setIsAutoPlaying(false);
+              }}
+              className="group"
+              whileHover={{ scale: 1.2 }}
+            >
+              <div
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentIndex
+                    ? "w-8 bg-[#FFD700]"
+                    : "w-2 bg-white/50 group-hover:bg-white"
+                }`}
+              />
+            </motion.button>
+          ))}
         </div>
 
-        {/* Academic & Advisors */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-          {/* Academic Links */}
-          {/* <div className="shadow rounded bg-gray-100">
-          <h3 className="text-md font-semibold mb-4 border-b pb-2 bg-gray-200 p-6">
-            Academic
-          </h3>
-          <ul className="space-y-3 text-sm  text-gray-700 p-6 ">
-            <li>📌 Academic Calendar</li>
-            <li>📌 Holiday Calendar</li>
-            <li>📌 Class Routine</li>
-            <li>📌 Syllabus</li>
-            <li>📌 Exam Routine</li>
-            <li>📌 Public Exam Routine</li>
-          </ul>
-        </div> */}
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handleNext}
+          className="bg-white/20 backdrop-blur-md text-white p-3 rounded-full hover:bg-white/30 transition-all"
+        >
+          <ChevronRight size={24} />
+        </motion.button>
+      </div>
 
-          {/* Chief Advisor Message */}
-          {/* <div className="bg-white shadow rounded">
-          <h3 className="text-md font-semibold mb-2 p-4 bg-gray-200">
-            Education Advisor
-          </h3>
-          <div className="p-4">
-            <div className="h-40 bg-gray-100 rounded mb-4 flex items-center justify-center text-gray-500">
-              Image Placeholder
-            </div>
-            <p className="text-sm font-medium">Message From Chief Advisor</p>
-            <p className="text-sm text-gray-600 mb-4">Dr. Abul Kalam Azad</p>
-            <button className="bg-green-700 text-white text-sm px-4 py-2 rounded hover:bg-green-800 transition">
-              Read More
-            </button>
-          </div>
-        </div> */}
+      {/* Auto-play Toggle */}
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+        className="absolute top-8 right-8 z-20 bg-white/20 backdrop-blur-md text-white p-3 rounded-full hover:bg-white/30 transition-all"
+      >
+        {isAutoPlaying ? <Pause size={20} /> : <Play size={20} />}
+      </motion.button>
 
-          {/* Principal Message */}
-          {/* <div className="bg-white shadow rounded">
-          <h3 className="text-md font-semibold mb-2 bg-gray-200 p-4">
-            Education Advisor
-          </h3>
-          <div className="p-4">
-            <div className="h-40 bg-gray-100 rounded mb-4 flex items-center justify-center text-gray-500">
-              Image Placeholder
-            </div>
-            <p className="text-sm font-medium">Message From Principal</p>
-            <p className="text-sm text-gray-600 mb-4">Dr. Hamidur Rahman</p>
-            <button className="bg-green-700 text-white text-sm px-4 py-2 rounded hover:bg-green-800 transition">
-              Read More
-            </button>
-          </div>
-        </div> */}
-        </div>
+      {/* Slide Counter */}
+      <div className="absolute top-8 left-8 z-20 bg-white/20 backdrop-blur-md text-white px-4 py-2 rounded-full">
+        <span className="font-bold">{currentIndex + 1}</span> / {images.length}
+      </div>
+
+      {/* Decorative Elements */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-[#0A2E4D] to-transparent" />
+        <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-[#0A2E4D] to-transparent" />
       </div>
     </div>
   );
 };
 
-export default HeroSection;
+export default HeroCarousel;

@@ -4,7 +4,6 @@ import { CircularProgress } from "@mui/material";
 import { useGetAllTeachersQuery } from "../store/api/teacher/teacherApi";
 import Image from "next/image";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
-import PublicNavbar from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 
 interface Teacher {
@@ -67,7 +66,6 @@ const TeacherInfoPublic = () => {
     return (
 
       <>
-        <PublicNavbar />
         <div className="bg-[#035140]">
           <PublicNavigation />
         </div>
@@ -84,7 +82,6 @@ const TeacherInfoPublic = () => {
 
   return (
     <>
-      <PublicNavbar />
       <div className="bg-[#035140]">
         <PublicNavigation />
       </div>
@@ -108,7 +105,7 @@ const TeacherInfoPublic = () => {
                     <Image
                       width={160}
                       height={180}
-                      src={teacher.avatar}
+                      src={''}
                       alt={teacher.name}
                       className="w-full h-full object-cover"
                     />

@@ -1,6 +1,5 @@
 import React from 'react';
 import FAQPage from '@/components/pageComponents/dashboard/admin/question/FAQPage';
-import PublicNavbar from '@/components/pageComponents/publicComponent/publicNavbar/page';
 import PublicNavigation from '@/components/pageComponents/publicComponent/publicNavigation/page';
 import Footer from '@/components/pageComponents/publicComponent/footer/page';
 
@@ -35,7 +34,6 @@ const FAQ: React.FC = () => {
 
   return (
     <>
-    <PublicNavbar />
       <div className="bg-[#035140]">
         <PublicNavigation />
       </div>

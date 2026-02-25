@@ -19,7 +19,6 @@ import {
   DefaultValues, 
   Path
 } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ZodType, ZodTypeDef } from "zod";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
 import SubmitButton from "@/components/shared/reusable-component/SubmitButton";
@@ -60,13 +59,11 @@ const AddEditBranch = <T extends FieldValues>({
   error,
   onErrorDismiss,
   title,
-  schema,
   defaultValues,
   formFields,
   renderActions,
 }: AddEditBranchProps<T>) => {
   const methods = useForm<T>({
-    resolver: zodResolver(schema),
     defaultValues,
   });
 

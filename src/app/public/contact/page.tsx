@@ -1,13 +1,12 @@
-export const dynamic = 'force-dynamic';
+"use client";
 
 import ContactComponent from "@/components/pageComponents/public/home/ContactComponent";
 import Footer from "@/components/pageComponents/publicComponent/footer/page";
-import PublicNavbar from "@/components/pageComponents/publicComponent/publicNavbar/page";
 import PublicNavigation from "@/components/pageComponents/publicComponent/publicNavigation/page";
 import { Box } from "@mui/material";
 import React from "react";
 
-export default async function Page() {
+export default function Page() {
   try {
     return (
       <Box sx={{
@@ -15,10 +14,9 @@ export default async function Page() {
         backgroundColor: '#f5f5f5',
         pb: 4
       }}>
-        <PublicNavbar />
-      <div className="bg-[#035140]">
-        <PublicNavigation />
-      </div>
+        <div className="bg-[#035140]">
+          <PublicNavigation />
+        </div>
         <ContactComponent />
         <Footer />
       </Box>

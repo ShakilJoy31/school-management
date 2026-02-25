@@ -14,7 +14,6 @@ import {
   FormControlLabel,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { XCircle } from "lucide-react";
 import { useAddThumbnailMutation } from "@/app/store/api/file/fileApi";
 import { theStar } from "@/lib/requiredJSX";
@@ -24,6 +23,9 @@ import { EventFormValues } from "@/app/super-admin/schemas/event/eventSchema";
 import { ZodType } from "zod";
 import { toastShowing } from "@/components/shared/reusable-component/toastShowing";
 import Image from "next/image";
+import { zodCustomResolver } from "../admission/AddEditAdmissionOnlineFee";
+
+
 
 interface FormField {
   name: keyof EventFormValues;
@@ -73,7 +75,7 @@ const AddEditEvent = ({
     watch,
     setValue,
   } = useForm<EventFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodCustomResolver(schema),
     defaultValues: currentData?.data || defaultValues,
   });
 

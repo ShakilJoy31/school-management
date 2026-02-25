@@ -1,8 +1,9 @@
 "use client"
 import { useGetTopStudentsAllQuery } from "@/app/store/api/student/studentApi";
-// import { Button } from "@/components/ui/button";
+import { motion, Variants } from "framer-motion";
 import { CircularProgress } from "@mui/material";
 import Image from "next/image";
+import { FaMedal, FaTrophy } from "react-icons/fa";
 
 interface Student {
   id: number;
@@ -49,30 +50,46 @@ interface Student {
 }
 
 const StudentCard = () => {
-  // Call the API hook with proper typing
   const { data: studentsResponse, isLoading, isError } = useGetTopStudentsAllQuery({});
   const allStudents = studentsResponse?.data || [];
-  // Show only first 8 students
-  const students = allStudents.slice(0, 8);
+  const students = allStudents.slice(0, 4);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants: Variants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100
+      }
+    }
+  };
 
   if (isLoading) {
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold text-center mb-8 uppercase">
-          Students
-        </h2>
-        <div className="items-center flex justify-center"><CircularProgress /></div>
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <div className="flex justify-center items-center h-64">
+          <CircularProgress sx={{ color: "#0F4C3A" }} />
+        </div>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold text-center mb-8 uppercase">
-          Students
-        </h2>
-        <div className="text-center text-red-500">
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <div className="text-center text-red-500 bg-red-50 p-8 rounded-2xl">
           Error loading students data
         </div>
       </div>
@@ -81,61 +98,113 @@ const StudentCard = () => {
 
   if (students.length === 0) {
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold text-center mb-8 uppercase">
-          Students
-        </h2>
-        <div className="text-center">No students available</div>
+      <div className="max-w-7xl mx-auto px-4 py-16">
+        <div className="text-center text-gray-500 bg-gray-50 p-8 rounded-2xl">
+          No students available
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-24">
-      <h2 className="text-2xl font-bold text-center mb-8 uppercase">
-       Top Students
-      </h2>
+    <div className="bg-white py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-3xl md:text-4xl font-bold text-[#0A2E4D] mb-2">
+            Top Achievers
+          </h2>
+          <div className="w-24 h-1 bg-gradient-to-r from-[#FFD700] to-[#FFA500] mx-auto rounded-full mb-4"></div>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Celebrating excellence and academic achievement
+          </p>
+        </motion.div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {students.map((student: Student) => (
-          <div
-            key={student.id}
-            className="border-2 border-gray-200 rounded-lg h-[400px]"
-          >
-            <h2 className="text-lg bg-gray-200 py-2 px-6">
-              {student.class?.name || "Class not specified"} - {student.section?.name || ""}
-            </h2>
-            <div className="px-6 py-2">
-              <div className="w-full h-48 border-2">
-                {student.avatar ? (
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
+        >
+          {students.map((student: Student, index: number) => (
+            <motion.div
+              key={student.id}
+              variants={itemVariants}
+              whileHover={{ y: -10 }}
+              className="group"
+            >
+              <div className="relative bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300">
+                {/* Rank Badge */}
+                <div className="absolute top-4 right-4 z-10">
+                  {index === 0 && (
+                    <div className="bg-gradient-to-br from-[#FFD700] to-[#FFA500] text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg">
+                      <FaTrophy size={20} />
+                    </div>
+                  )}
+                  {index === 1 && (
+                    <div className="bg-gradient-to-br from-gray-300 to-gray-400 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg">
+                      <FaMedal size={16} />
+                    </div>
+                  )}
+                  {index === 2 && (
+                    <div className="bg-gradient-to-br from-amber-600 to-amber-700 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg">
+                      <FaMedal size={16} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="relative h-56 overflow-hidden">
                   <Image
-                    width={160}
-                    height={180}
-                    src={student.avatar}
+                    src={student.avatar || "/placeholder-student.jpg"}
                     alt={student.name}
-                    className="w-full h-full object-cover"
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                ) : (
-                  <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                    No Image
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                  
+                  {/* Student Info Overlay */}
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3">
+                      <p className="text-xs text-[#0F4C3A] font-semibold">
+                        {student.class?.name} {student.section?.name && `- ${student.section.name}`}
+                      </p>
+                      <p className="text-xs text-gray-600">Roll: {student.classRoll}</p>
+                    </div>
                   </div>
-                )}
-              </div>
+                </div>
 
-              <div className="space-y-3">
-                <h3 className="text-lg font-semibold pt-2">{student.name}</h3>
-                <p className="text-gray-600">Roll: {student.classRoll}</p>
-                <p className="text-gray-600">ID: {student.studentUniqueId}</p>
-                {/* <Button
-                  variant={"outline"}
-                  className="bg-[#035140] mt-4 text-white px-4 py-2 rounded font-semibold hover:bg-gray-200"
-                >
-                  View Details
-                </Button> */}
+                <div className="p-4">
+                  <h3 className="font-bold text-lg text-gray-800 mb-1">
+                    {student.name}
+                  </h3>
+                  <p className="text-xs text-gray-500">ID: {student.studentUniqueId}</p>
+                  
+                  {/* Progress Bar (Example) */}
+                  <div className="mt-3">
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-gray-600">Performance</span>
+                      <span className="text-[#FFD700] font-semibold">{(index + 1) * 20}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${(index + 1) * 20}%` }}
+                        transition={{ delay: 0.5, duration: 1 }}
+                        className="bg-gradient-to-r from-[#FFD700] to-[#FFA500] h-1.5 rounded-full"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </div>
   );

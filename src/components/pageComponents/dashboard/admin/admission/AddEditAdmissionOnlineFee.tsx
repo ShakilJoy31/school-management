@@ -13,10 +13,9 @@ import {
   Avatar,
   Modal,
 } from "@mui/material";
-import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useFieldArray } from "react-hook-form";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { ZodType } from "zod";
+import z, { ZodType } from "zod";
 import { XCircle, X } from "lucide-react";
 import { theStar } from "@/lib/requiredJSX";
 import { AdmissionFeePayFormValues } from "@/app/super-admin/schemas/admission/admissionFeeOnlineSchema";
@@ -24,6 +23,33 @@ import { AdmissionFeePayment } from "../../../../../../types/onlineFeeInterface"
 import SubmitButton from "@/components/shared/reusable-component/SubmitButton";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
 import { motion, AnimatePresence } from "framer-motion";
+import { useForm } from "react-hook-form";
+
+export const zodCustomResolver = (schema: z.ZodSchema) => {
+  return (values: unknown) => {
+    const result = schema.safeParse(values);
+    if (result.success) {
+      return {
+        values: result.data,
+        errors: {}
+      };
+    }
+
+    // Format errors to match react-hook-form's expected structure
+    const errors: Record<string, { message: string }> = {};
+    if (result.error) {
+      result.error.errors.forEach((err) => {
+        const path = err.path.join('.');
+        errors[path] = { message: err.message };
+      });
+    }
+
+    return {
+      values: {},
+      errors
+    };
+  };
+};
 
 interface AddEditAdmissionOnlineFeeProps {
   open: boolean;
@@ -72,9 +98,10 @@ const AddEditAdmissionOnlineFee = ({
     clearErrors,
     setValue,
   } = useForm<AdmissionFeePayFormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodCustomResolver(schema),
     defaultValues: currentData?.data || defaultValues,
   });
+
 
   const {
     fields: paymentFields,
@@ -84,7 +111,7 @@ const AddEditAdmissionOnlineFee = ({
     control,
     name: "payments",
   });
-  
+
 
   const payments = watch("payments");
   const totalAmount = payments?.reduce(
@@ -99,7 +126,7 @@ const AddEditAdmissionOnlineFee = ({
         studentName: feePaymentData.admission?.name || "",
         amount: feePaymentData.amount,
         note: feePaymentData.note || "",
-        payments: feePaymentData.Payment?.map((payment: {accountId: number, paymentAmount: number}) => ({
+        payments: feePaymentData.Payment?.map((payment: { accountId: number, paymentAmount: number }) => ({
           accountId: payment.accountId,
           paymentAmount: payment.paymentAmount,
         })),
@@ -192,7 +219,7 @@ const AddEditAdmissionOnlineFee = ({
   const handleAmountChange = (value: number, index: number) => {
     const feeAmount = currentData?.data.amount || 0;
     const currentPayments = [...(payments || [])];
-    
+
     // Calculate the sum of all other payments
     const otherPaymentsSum = currentPayments.reduce((sum, payment, i) => {
       if (i !== index) {
@@ -633,14 +660,14 @@ const AddEditAdmissionOnlineFee = ({
                               borderRadius: "4px",
                               border:
                                 errors.payments?.[index]?.paymentAmount ||
-                                (field.value || 0) > currentBalance ||
-                                (field.value || 0) > maxAllowed
+                                  (field.value || 0) > currentBalance ||
+                                  (field.value || 0) > maxAllowed
                                   ? "1px solid #d32f2f"
                                   : "1px solid #ccc",
                               backgroundColor: !accountId ? "#f5f5f5" : "white",
                               fontSize: "14px",
                             }}
-                            // max={Math.min(currentBalance, maxAllowed)}
+                          // max={Math.min(currentBalance, maxAllowed)}
                           />
                           {errors.payments?.[index]?.paymentAmount?.message && (
                             <Typography
