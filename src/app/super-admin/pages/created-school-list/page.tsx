@@ -134,7 +134,6 @@ const CreatedSchoolList = () => {
         await updateSchool({ id: currentSchool.id, ...schoolData }).unwrap();
         toastShowing('School updated successfully', 'bottom-right', 2000, 'green', 'white');
       } else {
-        // Create new school
         await createSchool(schoolData).unwrap();
         toastShowing('School created successfully', 'bottom-right', 2000, 'green', 'white');
       }

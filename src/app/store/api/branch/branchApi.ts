@@ -127,7 +127,7 @@ export const branchApi = baseApi.injectEndpoints({
     superAdminChangePassword: builder.mutation({
       query: (data) => ({
         url: "/super-admin/change-password",
-        method: "POST",
+        method: "PUT",
         body: data,
       }),
       invalidatesTags: ["user"],
