@@ -14,7 +14,7 @@ import {
     FaMoneyBillAlt,
 } from "react-icons/fa";
 
-const SuperAdminDashboard = () => {
+const BranchAdminDashboard  = () => {
     const { data, isLoading } = useBranchDashboardPageStaticsQuery({});
     const userInfo = getUserInfoFromToken();
     const id = userInfo?.id; 
@@ -96,4 +96,4 @@ const SuperAdminDashboard = () => {
     );
 };
 
-export default SuperAdminDashboard;
+export default BranchAdminDashboard ;

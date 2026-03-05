@@ -18,6 +18,7 @@ import { useGetAllClassQuery } from "@/app/store/api/classes/classApi";
 import { useGetAllSessionsQuery } from "@/app/store/api/classes/sessionApi";
 import { useGetAllSectionsQuery } from "@/app/store/api/classes/sectionApi";
 import { useGetAllStreamsQuery } from "@/app/store/api/classes/streamApi";
+import { useGetAllGroupSubjectsQuery } from "@/app/store/api/classes/groupApi";
 import SubmitButton from "@/components/shared/reusable-component/SubmitButton";
 import CancelButton from "@/components/shared/reusable-component/CancelButton";
 import Checkbox from "@mui/material/Checkbox";
@@ -26,6 +27,41 @@ interface ISubject {
   id: number;
   name: string;
   code: string;
+  marks: number;
+  passMarks: number;
+}
+
+interface ClassItem {
+  id: number;
+  name: string;
+}
+
+interface Session {
+  id: number;
+  name: string;
+}
+interface Section {
+  id: number;
+  name: string;
+}
+interface Stream {
+  id: number;
+  name: string;
+}
+
+interface GroupSubjectResponse {
+  id: number;
+  classNameId: number;
+  subjectNameId: number;
+  createdAt: string;
+  updatedAt: string;
+  class: {
+    id: number;
+    name: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  subject: ISubject;
 }
 
 export default function StudentForm() {
@@ -38,6 +74,15 @@ export default function StudentForm() {
   const { data: sessions } = useGetAllSessionsQuery({});
   const { data: sections } = useGetAllSectionsQuery({});
   const { data: streams } = useGetAllStreamsQuery({});
+  const { data: groupSubjects, refetch: refetchGroupSubjects } = useGetAllGroupSubjectsQuery(
+    {
+      page: 1,
+      size: 1000000,
+      classId: undefined // We'll fetch all and filter client-side
+    },
+    { skip: false }
+  );
+
   const [showPassword, setShowPassword] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [uploadedImage, setUploadedImage] = useState<File | undefined>(
@@ -46,33 +91,7 @@ export default function StudentForm() {
   const [selectedSubjects, setSelectedSubjects] = useState<number[]>([]);
   const [availableSubjects, setAvailableSubjects] = useState<ISubject[]>([]);
 
-  // console.log(availableSubjects)
-
   const router = useRouter();
-
-  interface ClassItem {
-    id: number;
-    name: string;
-    GroupSubject: {
-      subject: {
-        id: number;
-        name: string;
-        code: string;
-      };
-    }[];
-  }
-  interface Session {
-    id: number;
-    name: string;
-  }
-  interface Section {
-    id: number;
-    name: string;
-  }
-  interface Stream {
-    id: number;
-    name: string;
-  }
 
   const {
     register,
@@ -109,33 +128,32 @@ export default function StudentForm() {
 
   const selectedClassId = watch("classNameId");
 
+  // Filter subjects based on selected class
   useEffect(() => {
-    if (selectedClassId) {
-      const selectedClass = classes?.data?.find(
-        (cls: ClassItem) => cls.id === Number(selectedClassId)
+    if (selectedClassId && groupSubjects?.data) {
+      // Filter group subjects by selected class ID
+      const filteredGroupSubjects = groupSubjects.data.filter(
+        (item: GroupSubjectResponse) => item.classNameId === Number(selectedClassId)
       );
 
-      if (selectedClass && selectedClass.GroupSubject) {
-        // Extract unique subjects (in case there are duplicates)
-        const uniqueSubjectsMap = new Map();
-        selectedClass.GroupSubject.forEach((groupSubject: { subject: { id: number; }; }) => {
-          if (groupSubject.subject) {
-            uniqueSubjectsMap.set(groupSubject.subject.id, groupSubject.subject);
-          }
-        });
+      // Extract unique subjects from filtered group subjects
+      const uniqueSubjectsMap = new Map<number, ISubject>();
+      filteredGroupSubjects.forEach((item: GroupSubjectResponse) => {
+        if (item.subject && !uniqueSubjectsMap.has(item.subject.id)) {
+          uniqueSubjectsMap.set(item.subject.id, item.subject);
+        }
+      });
 
-        const uniqueSubjects = Array.from(uniqueSubjectsMap.values());
-        setAvailableSubjects(uniqueSubjects);
-      } else {
-        setAvailableSubjects([]);
-      }
+      const uniqueSubjects = Array.from(uniqueSubjectsMap.values());
+      setAvailableSubjects(uniqueSubjects);
     } else {
       setAvailableSubjects([]);
     }
+
     // Reset selected subjects when class changes
     setSelectedSubjects([]);
     setValue("subjects", []);
-  }, [selectedClassId, classes, setValue]);
+  }, [selectedClassId, groupSubjects, setValue]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -232,8 +250,8 @@ export default function StudentForm() {
   return (
     <div className="w-full mx-auto p-6 bg-white shadow-lg rounded-md">
       <div className="flex gap-4">
-         <CancelButton
-         onClick={() => router.push('/branch-admin/pages/student-list')}
+        <CancelButton
+          onClick={() => router.push('/branch-admin/pages/student-list')}
         >
           Back
         </CancelButton>
@@ -518,19 +536,6 @@ export default function StudentForm() {
             )}
           </div>
 
-
-           {/* <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              {...register("isTopStudent")}
-              id="topStudent"
-              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-            />
-            <label htmlFor="topStudent" className="text-sm font-medium text-gray-700">
-              Is Top Student
-            </label>
-          </div> */}
-
           {/* Photo Upload */}
           <div>
             <label className="block text-sm font-medium text-gray-700">
@@ -543,8 +548,8 @@ export default function StudentForm() {
                   <Image
                     src={preview}
                     alt="Preview"
-                    width={"80"}
-                    height={"80"}
+                    width={80}
+                    height={80}
                     className="w-full h-full object-cover"
                   />
                   <button
@@ -574,105 +579,57 @@ export default function StudentForm() {
                   />
                 </div>
               </div>
-            </div> 
+            </div>
           </div>
 
           {/* Subjects Multi-Select */}
-          {/* Subjects Checkbox Grid */}
           <div className="space-y-1 md:col-span-3">
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Subjects
             </label>
             {selectedClassId ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2">
-                {availableSubjects.map((subject) => (
-                  <div
-                    key={subject.id}
-                    className="flex items-center space-x-2 p-1 hover:bg-blue-100 cursor-pointer bg-blue-50 border border-gray-200"
-                    onClick={() => {
-                      const newSelectedSubjects = selectedSubjects.includes(subject.id)
-                        ? selectedSubjects.filter(id => id !== subject.id)
-                        : [...selectedSubjects, subject.id];
-                      setSelectedSubjects(newSelectedSubjects);
-                      setValue("subjects", newSelectedSubjects);
-                    }}
-                  >
-                    <Checkbox
-                      checked={selectedSubjects.includes(subject.id)}
-                      onChange={(e) => {
-                        const newSelectedSubjects = e.target.checked
-                          ? [...selectedSubjects, subject.id]
-                          : selectedSubjects.filter(id => id !== subject.id);
+              availableSubjects.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 max-h-96 overflow-y-auto p-2 border rounded">
+                  {availableSubjects.map((subject) => (
+                    <div
+                      key={subject.id}
+                      className="flex items-center space-x-2 p-2 hover:bg-blue-100 cursor-pointer bg-blue-50 border border-gray-200 rounded"
+                      onClick={() => {
+                        const newSelectedSubjects = selectedSubjects.includes(subject.id)
+                          ? selectedSubjects.filter(id => id !== subject.id)
+                          : [...selectedSubjects, subject.id];
                         setSelectedSubjects(newSelectedSubjects);
                         setValue("subjects", newSelectedSubjects);
                       }}
-                      size="small"
-                    />
-                    <span className="text-sm">
-                      {subject.name} ({subject.code})
-                    </span>
-                  </div>
-                ))}
-              </div>
+                    >
+                      <Checkbox
+                        checked={selectedSubjects.includes(subject.id)}
+                        onChange={(e) => {
+                          const newSelectedSubjects = e.target.checked
+                            ? [...selectedSubjects, subject.id]
+                            : selectedSubjects.filter(id => id !== subject.id);
+                          setSelectedSubjects(newSelectedSubjects);
+                          setValue("subjects", newSelectedSubjects);
+                        }}
+                        size="small"
+                      />
+                      <span className="text-sm">
+                        {subject.name} ({subject.code}) - {subject.marks} marks
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-sm text-gray-500 p-4 border rounded bg-gray-50">
+                  No subjects available for this class. Please add subjects to this class first.
+                </div>
+              )
             ) : (
-              <div className="text-sm text-gray-500 p-2">
+              <div className="text-sm text-gray-500 p-4 border rounded bg-gray-50">
                 Please select a class first to view available subjects
               </div>
             )}
           </div>
-          {/* <div className="space-y-1 md:col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subjects
-            </label>
-            <Autocomplete
-              multiple
-              id="subjects-select"
-              options={availableSubjects || []}
-              disableCloseOnSelect
-              getOptionLabel={(option) => `${option.name} (${option.code})`}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={handleSubjectsChange}
-              value={availableSubjects.filter(subject => selectedSubjects.includes(subject.id))}
-              renderOption={(props, option, { selected }) => (
-                <li {...props}>
-                  <Checkbox
-                    icon={icon}
-                    checkedIcon={checkedIcon}
-                    style={{ marginRight: 8 }}
-                    checked={selected}
-                    size="small"
-                  />
-                  {option.name} ({option.code})
-                </li>
-              )}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  variant="outlined"
-                  placeholder={selectedClassId ? "Select subjects" : "First select a class"}
-                  size="small"
-                  disabled={!selectedClassId}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      padding: '5px',
-                      minHeight: '40px',
-                    },
-                    '& .MuiChip-root': {
-                      height: '24px',
-                      margin: '2px',
-                    },
-                  }}
-                />
-              )}
-              className="w-full"
-              sx={{
-                '& .MuiAutocomplete-inputRoot': {
-                  paddingTop: '5px',
-                  paddingBottom: '5px',
-                },
-              }}
-            />
-          </div> */}
 
           {/* Parent Information */}
           <h2 className="text-xl font-bold my-4 md:col-span-3">

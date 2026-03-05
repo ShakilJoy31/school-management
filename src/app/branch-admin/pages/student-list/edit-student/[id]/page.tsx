@@ -29,9 +29,12 @@ interface Subject {
   id: number;
   name: string;
   code: string;
+  marks?: number;
+  passMarks?: number;
 }
 
 interface StudentSubject {
+  id: string;
   subject: Subject;
 }
 
@@ -39,9 +42,6 @@ interface Class {
   id: number;
   branchId: number;
   name: string;
-  GroupSubject: {
-    subject: Subject;
-  }[];
   createdAt: string;
   updatedAt: string;
 }
@@ -118,14 +118,12 @@ export default function EditStudent() {
     useGetStudentByIdQuery(id);
   const student: Student | undefined = studentData?.data;
 
-  console.log(student)
-
   const [updateStudent, { isLoading: updateLoading }] =
     useUpdateStudentMutation();
   const [addThumbnail, { isLoading: uploadLoading }] =
     useAddThumbnailMutation();
 
-  const { data: classes } = useGetAllClassQuery({ page: 1, size: 1000000 });
+  const { data: classes, isLoading: classesLoading } = useGetAllClassQuery({ page: 1, size: 1000000 });
   const { data: sessions } = useGetAllSessionsQuery({});
   const { data: sections } = useGetAllSectionsQuery({});
   const { data: streams } = useGetAllStreamsQuery({});
@@ -172,7 +170,7 @@ export default function EditStudent() {
         dob: student.dob || "",
         bloodGroup: student.bloodGroup || "",
         address: student.address || "",
-        isTopStudent: student.isTopStudent,
+        isTopStudent: student.isTopStudent || false,
         fatherName: student.fatherName || "",
         motherName: student.motherName || "",
         parentPhone: student.parentPhone || "",
@@ -181,48 +179,29 @@ export default function EditStudent() {
 
       setPreview(student.avatar || null);
       setSelectedSubjects(initialSubjects);
+      
+      // Set available subjects from student's own subjects
+      if (initialSubjects.length > 0) {
+        setAvailableSubjects(initialSubjects);
+      }
     }
   }, [student, reset]);
 
-  // Load available subjects when class changes or student data loads
+  // Update available subjects when class changes
   useEffect(() => {
-    if (selectedClassId) {
-      const selectedClass = classes?.data?.find(
-        (cls: Class) => cls.id === Number(selectedClassId)
-      );
-
-      if (selectedClass && selectedClass.GroupSubject) {
-        const uniqueSubjectsMap = new Map<number, Subject>();
-        selectedClass.GroupSubject.forEach(
-          (groupSubject: { subject: Subject }) => {
-            if (groupSubject.subject) {
-              uniqueSubjectsMap.set(
-                groupSubject.subject.id,
-                groupSubject.subject
-              );
-            }
-          }
-        );
-
-        const uniqueSubjects = Array.from(uniqueSubjectsMap.values());
-        setAvailableSubjects(uniqueSubjects);
-
-        // Preselect subjects that the student is already enrolled in
-        if (student?.StudentSubject) {
-          const currentSubjects = student.StudentSubject.map(
-            (sub) => sub.subject
-          );
-          const filteredSubjects = currentSubjects.filter((subject) =>
-            uniqueSubjects.some((s) => s.id === subject.id)
-          );
-          setSelectedSubjects(filteredSubjects);
-        }
+    if (selectedClassId && student) {
+      // If the selected class is the student's original class, show their subjects
+      if (selectedClassId === student.classNameId) {
+        const studentSubjects = student.StudentSubject?.map((sub: StudentSubject) => sub.subject) || [];
+        setAvailableSubjects(studentSubjects);
+        setSelectedSubjects(studentSubjects);
       } else {
+        // If it's a different class, clear subjects (user will need to select new ones)
         setAvailableSubjects([]);
         setSelectedSubjects([]);
       }
     }
-  }, [selectedClassId, classes, student]);
+  }, [selectedClassId, student]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -235,6 +214,18 @@ export default function EditStudent() {
 
   const onSubmit = async (data: StudentUpdateFormValues) => {
     try {
+      // Validate that subjects are selected
+      if (selectedSubjects.length === 0) {
+        toastShowing(
+          "Please select at least one subject",
+          "bottom-right",
+          2000,
+          "red",
+          "white"
+        );
+        return;
+      }
+
       let imageUrl = data.avatar || "";
 
       // Upload image if new file was selected
@@ -280,7 +271,7 @@ export default function EditStudent() {
     }
   };
 
-  if (isStudentLoading) {
+  if (isStudentLoading || classesLoading) {
     return (
       <div className="flex justify-center items-center h-64">
         {buttonLoader}
@@ -363,7 +354,6 @@ export default function EditStudent() {
                 <option
                   key={classItem.id}
                   value={classItem.id}
-                  selected={classItem.id === student.classNameId}
                 >
                   {classItem.name}
                 </option>
@@ -405,7 +395,6 @@ export default function EditStudent() {
                 <option
                   key={session.id}
                   value={session.id}
-                  selected={session.id === student.sessionYearId}
                 >
                   {session.name}
                 </option>
@@ -432,7 +421,6 @@ export default function EditStudent() {
                 <option
                   key={section.id}
                   value={section.id}
-                  selected={section.id === student.sectionNameId}
                 >
                   {section.name}
                 </option>
@@ -459,7 +447,6 @@ export default function EditStudent() {
                 <option
                   key={stream.id}
                   value={stream.id}
-                  selected={stream.id === student.streamNameId}
                 >
                   {stream.name}
                 </option>
@@ -481,15 +468,9 @@ export default function EditStudent() {
               className="w-full p-2 border rounded"
             >
               <option value="">Select Gender</option>
-              <option value="Male" selected={student.gender === "Male"}>
-                Male
-              </option>
-              <option value="Female" selected={student.gender === "Female"}>
-                Female
-              </option>
-              <option value="Other" selected={student.gender === "Other"}>
-                Other
-              </option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
             </select>
             {errors.gender && (
               <p className="text-red-500 text-xs">{errors.gender.message}</p>
@@ -505,21 +486,10 @@ export default function EditStudent() {
               className="w-full p-2 border rounded"
             >
               <option value="">Select Religion</option>
-              <option value="Islam" selected={student.religion === "Islam"}>
-                Islam
-              </option>
-              <option value="Hindu" selected={student.religion === "Hindu"}>
-                Hindu
-              </option>
-              <option
-                value="Christian"
-                selected={student.religion === "Christian"}
-              >
-                Christian
-              </option>
-              <option value="Other" selected={student.religion === "Other"}>
-                Other
-              </option>
+              <option value="Islam">Islam</option>
+              <option value="Hindu">Hindu</option>
+              <option value="Christian">Christian</option>
+              <option value="Other">Other</option>
             </select>
             {errors.religion && (
               <p className="text-red-500 text-xs">{errors.religion.message}</p>
@@ -534,7 +504,6 @@ export default function EditStudent() {
               {...register("dob")}
               type="date"
               className="w-full p-2 border rounded"
-              defaultValue={student.dob || ""}
             />
             {errors.dob && (
               <p className="text-red-500 text-xs">{errors.dob.message}</p>
@@ -550,30 +519,14 @@ export default function EditStudent() {
               className="w-full p-2 border rounded"
             >
               <option value="">Select Blood Group</option>
-              <option value="A+" selected={student.bloodGroup === "A+"}>
-                A+
-              </option>
-              <option value="A-" selected={student.bloodGroup === "A-"}>
-                A-
-              </option>
-              <option value="B+" selected={student.bloodGroup === "B+"}>
-                B+
-              </option>
-              <option value="B-" selected={student.bloodGroup === "B-"}>
-                B-
-              </option>
-              <option value="AB+" selected={student.bloodGroup === "AB+"}>
-                AB+
-              </option>
-              <option value="AB-" selected={student.bloodGroup === "AB-"}>
-                AB-
-              </option>
-              <option value="O+" selected={student.bloodGroup === "O+"}>
-                O+
-              </option>
-              <option value="O-" selected={student.bloodGroup === "O-"}>
-                O-
-              </option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
             </select>
             {errors.bloodGroup && (
               <p className="text-red-500 text-xs">
@@ -591,25 +544,23 @@ export default function EditStudent() {
               placeholder="Address"
               className="w-full p-2 border rounded"
               rows={3}
-              defaultValue={student.address || ""}
             />
             {errors.address && (
               <p className="text-red-500 text-xs">{errors.address.message}</p>
             )}
           </div>
 
-       <div className="flex items-center gap-2">
-  <input
-    type="checkbox"
-    {...register("isTopStudent")}
-    id="topStudent"
-    defaultChecked={student?.isTopStudent || false}
-    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-  />
-  <label htmlFor="topStudent" className="text-sm font-medium text-gray-700">
-    Is Top Student
-  </label>
-</div>
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              {...register("isTopStudent")}
+              id="topStudent"
+              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+            />
+            <label htmlFor="topStudent" className="text-sm font-medium text-gray-700">
+              Is Top Student
+            </label>
+          </div>
 
           {/* Photo Upload */}
           <div>
@@ -660,103 +611,62 @@ export default function EditStudent() {
           {/* Subjects Multi-Select */}
           <div className="space-y-1 md:col-span-3">
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subjects
+              Subjects <span className="text-red-500">*</span>
             </label>
             {selectedClassId ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2">
-                {availableSubjects.map((subject) => (
-                  <div
-                    key={subject.id}
-                    className="flex items-center space-x-2 p-1 border border-gray-200 hover:bg-blue-100 cursor-pointer bg-blue-50"
-                    onClick={() => {
-                      const isSelected = selectedSubjects.some(
-                        (s) => s.id === subject.id
-                      );
-                      const newSelectedSubjects = isSelected
-                        ? selectedSubjects.filter((s) => s.id !== subject.id)
-                        : [...selectedSubjects, subject];
-                      setSelectedSubjects(newSelectedSubjects);
-                    }}
-                  >
-                    <Checkbox
-                      checked={selectedSubjects.some(
-                        (s) => s.id === subject.id
-                      )}
-                      onChange={(e) => {
-                        const isChecked = e.target.checked;
-                        const newSelectedSubjects = isChecked
-                          ? [...selectedSubjects, subject]
-                          : selectedSubjects.filter((s) => s.id !== subject.id);
+              availableSubjects.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-2">
+                  {availableSubjects.map((subject) => (
+                    <div
+                      key={subject.id}
+                      className="flex items-center space-x-2 p-1 border border-gray-200 hover:bg-blue-100 cursor-pointer bg-blue-50"
+                      onClick={() => {
+                        const isSelected = selectedSubjects.some(
+                          (s) => s.id === subject.id
+                        );
+                        const newSelectedSubjects = isSelected
+                          ? selectedSubjects.filter((s) => s.id !== subject.id)
+                          : [...selectedSubjects, subject];
                         setSelectedSubjects(newSelectedSubjects);
                       }}
-                      size="small"
-                    />
-                    <span className="text-sm">
-                      {subject.name} ({subject.code})
-                    </span>
-                  </div>
-                ))}
-              </div>
+                    >
+                      <Checkbox
+                        checked={selectedSubjects.some(
+                          (s) => s.id === subject.id
+                        )}
+                        onChange={(e) => {
+                          const isChecked = e.target.checked;
+                          const newSelectedSubjects = isChecked
+                            ? [...selectedSubjects, subject]
+                            : selectedSubjects.filter((s) => s.id !== subject.id);
+                          setSelectedSubjects(newSelectedSubjects);
+                        }}
+                        size="small"
+                      />
+                      <span className="text-sm">
+                        {subject.name} ({subject.code})
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-sm text-yellow-600 p-2 bg-yellow-50 border border-yellow-200 rounded">
+                  {selectedClassId === student.classNameId 
+                    ? "No subjects assigned to this student yet." 
+                    : "Please select subjects for this class."}
+                </div>
+              )
             ) : (
-              <div className="text-sm text-gray-500 p-2">
-                Please select a class first to view available subjects
+              <div className="text-sm text-gray-500 p-2 bg-gray-50 border border-gray-200 rounded">
+                Please select a class first
               </div>
             )}
+            {selectedSubjects.length === 0 && selectedClassId && (
+              <p className="text-amber-600 text-xs mt-1">
+                Please select at least one subject
+              </p>
+            )}
           </div>
-
-          {/* <div className="space-y-1 md:col-span-3">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subjects
-            </label>
-            <Autocomplete
-              multiple
-              id="subjects-select"
-              options={availableSubjects}
-              disableCloseOnSelect
-              value={selectedSubjects}
-              getOptionLabel={(option) => `${option.name} (${option.code})`}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              onChange={(event, newValue) => handleSubjectsChange(event, newValue)}
-              renderOption={(props, option, { selected }) => (
-                <li {...props}>
-                  <Checkbox
-                    icon={icon}
-                    checkedIcon={checkedIcon}
-                    style={{ marginRight: 8 }}
-                    checked={selected}
-                    size="small"
-                  />
-                  {option.name} ({option.code})
-                </li>
-              )}
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  variant="outlined"
-                  placeholder={selectedClassId ? "Select subjects" : "First select a class"}
-                  size="small"
-                  disabled={!selectedClassId}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      padding: '5px',
-                      minHeight: '40px',
-                    },
-                    '& .MuiChip-root': {
-                      height: '24px',
-                      margin: '2px',
-                    },
-                  }}
-                />
-              )}
-              className="w-full"
-              sx={{
-                '& .MuiAutocomplete-inputRoot': {
-                  paddingTop: '5px',
-                  paddingBottom: '5px',
-                },
-              }}
-            />
-          </div> */}
 
           {/* Parent Information */}
           <h2 className="text-xl font-bold my-4 md:col-span-3">
@@ -771,7 +681,6 @@ export default function EditStudent() {
               {...register("fatherName")}
               placeholder="Father's Name"
               className="w-full p-2 border rounded"
-              defaultValue={student.fatherName || ""}
             />
             {errors.fatherName && (
               <p className="text-red-500 text-xs">
@@ -788,7 +697,6 @@ export default function EditStudent() {
               {...register("motherName")}
               placeholder="Mother's Name"
               className="w-full p-2 border rounded"
-              defaultValue={student.motherName || ""}
             />
             {errors.motherName && (
               <p className="text-red-500 text-xs">
@@ -805,7 +713,6 @@ export default function EditStudent() {
               {...register("parentPhone")}
               placeholder="Parent's Phone"
               className="w-full p-2 border rounded"
-              defaultValue={student.parentPhone || ""}
             />
             {errors.parentPhone && (
               <p className="text-red-500 text-xs">

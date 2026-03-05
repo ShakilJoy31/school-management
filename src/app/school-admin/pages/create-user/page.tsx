@@ -170,11 +170,12 @@ const BranchUserList = () => {
 
   const onSubmit = async (data: UserFormValues) => {
     const payload = validateEmptyFields(data);
-    console.log("payload", payload)
+    console.log("payload", payload);
+    console.log(data, currentUser);
     try {
       if (currentUser) {
         // Update existing user
-       await updateUser({ id: currentUser.id, payload }).unwrap();
+       await updateUser({ id: currentUser.id, ...payload }).unwrap();
         toastShowing('User updated successfully', 'bottom-right', 2000, 'green', 'white');
       } else {
         // Create new user

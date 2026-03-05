@@ -33,7 +33,7 @@ export const userApi = baseApi.injectEndpoints({
 
     // Update User
     updateUser: builder.mutation({
-      query: ({ id, data }) => ({
+      query: ({ id, ...data }) => ({
         url: `/user/update-user/${id}`,
         method: "PUT",
         body: data,

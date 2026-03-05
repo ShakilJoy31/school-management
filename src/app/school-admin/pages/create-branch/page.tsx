@@ -112,7 +112,7 @@ const CreateBranch = () => {
         await updateBranch({ id: currentBranch.id, ...cleanedData }).unwrap();
         toastShowing("Branch has been updated successfully", 'bottom-right', 2000, 'green', 'white');
       } else {
-        await createBranch(cleanedData).unwrap();
+        await createBranch({schoolId:userInfo.id, ...cleanedData}).unwrap();
         toastShowing("New branch has been created successfully", 'bottom-right', 2000, 'green', 'white');
       }
       handleCloseModal();
