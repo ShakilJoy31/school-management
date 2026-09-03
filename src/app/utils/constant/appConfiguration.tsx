@@ -15,8 +15,6 @@ const version = "V1.0.0";
 
 export const appConfiguration: IConfigurationProps = {
   appName: "School Management",
-  // baseUrl: "https://school-management-backend-nine.vercel.app/api/v1",
-  // baseUrl: "https://api.school.management.techelementbd.com/api/v1",
     // baseUrl: "https://server.schoolbd24.com",
     baseUrl: "http://localhost:2000",
   databaseResetAPI: "null",
